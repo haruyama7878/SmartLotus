@@ -88,36 +88,24 @@ function getInitials(name: string) {
   );
 }
 
-function getSubjectBadgeStyle(subject: string) {
-  const normalized = subject.toLowerCase();
-  if (normalized.includes("nâng cao")) return "bg-indigo-100 text-indigo-800 border-indigo-200";
-  if (normalized.includes("tư duy")) return "bg-purple-100 text-purple-800 border-purple-200";
-  if (normalized.includes("toán")) return "bg-blue-100 text-blue-800 border-blue-200";
-  if (normalized.includes("tiếng việt") || normalized.includes("văn")) {
-    return "bg-rose-100 text-rose-800 border-rose-200";
-  }
-  if (normalized.includes("anh") || normalized.includes("english")) {
-    return "bg-sky-100 text-sky-800 border-sky-200";
-  }
-  if (normalized.includes("stem") || normalized.includes("robot") || normalized.includes("khoa")) {
-    return "bg-emerald-100 text-emerald-800 border-emerald-200";
-  }
-  return "bg-slate-100 text-slate-800 border-slate-200";
-}
-
-function getBannerGradientForColor(color?: string) {
+function getCardHeaderGradient(color?: string, subject?: string) {
   switch (color) {
     case "blue":
-      return "from-blue-600 via-blue-700 to-indigo-700";
+      return "from-blue-600 via-blue-600 to-indigo-700";
     case "teal":
     case "green":
-      return "from-emerald-600 via-teal-600 to-emerald-700";
+      return "from-emerald-600 via-teal-600 to-cyan-700";
     case "pink":
-      return "from-rose-600 via-pink-600 to-fuchsia-700";
+      return "from-rose-500 via-pink-600 to-fuchsia-700";
     case "amber":
-      return "from-amber-500 via-orange-500 to-amber-600";
-    default:
-      return "from-violet-600 via-indigo-600 to-purple-700";
+      return "from-amber-500 via-orange-500 to-rose-500";
+    default: {
+      const s = (subject || "").toLowerCase();
+      if (s.includes("anh")) return "from-sky-500 via-blue-600 to-indigo-600";
+      if (s.includes("việt")) return "from-rose-500 via-pink-600 to-purple-600";
+      if (s.includes("nâng cao")) return "from-emerald-600 via-teal-600 to-indigo-700";
+      return "from-violet-600 via-purple-600 to-indigo-700";
+    }
   }
 }
 
@@ -159,7 +147,6 @@ export default function StudentClassrooms({
   const [notice, setNotice] = useState("");
   const [copiedId, setCopiedId] = useState(false);
 
-  // Filters matching Extra Classes UI
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState<ClassFilterTab>("all");
   const [viewMode, setViewMode] = useState<"grid" | "compact">("grid");
@@ -167,7 +154,6 @@ export default function StudentClassrooms({
   const [scheduleDisplay, setScheduleDisplay] = useState<"agenda" | "calendar">("agenda");
   const [scheduleDate, setScheduleDate] = useState<Date>(() => new Date());
 
-  // Modals matching Extra Classes UI
   const [isCodeModalOpen, setIsCodeModalOpen] = useState(false);
   const [joinCode, setJoinCode] = useState("");
   const [joinError, setJoinError] = useState("");
@@ -180,7 +166,6 @@ export default function StudentClassrooms({
   const [questionInput, setQuestionInput] = useState("");
   const [certificateClassId, setCertificateClassId] = useState<string | null>(null);
 
-  // Local persistence for favorites, ratings & Q&A
   const [favorites, setFavorites] = useState<string[]>(() => {
     if (typeof window === "undefined") return [];
     try {
@@ -527,88 +512,102 @@ export default function StudentClassrooms({
 
   return (
     <div className="space-y-6">
-      {/* Hero Banner matching Extra Classes UI */}
-      <section className="relative overflow-hidden rounded-3xl border border-violet-100 bg-gradient-to-br from-violet-600 via-indigo-600 to-purple-700 p-6 sm:p-8 text-white shadow-lg shadow-violet-200/50">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-pink-400/20 blur-3xl" />
-        <div className="pointer-events-none absolute right-40 -bottom-16 h-60 w-60 rounded-full bg-violet-400/20 blur-2xl" />
-        <div className="pointer-events-none absolute left-1/3 top-0 h-40 w-40 rounded-full bg-amber-400/10 blur-xl" />
+      {/* Bold Bento Hero Banner */}
+      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#5b21b6] via-[#6d28d9] to-[#9333ea] p-6 sm:p-8 text-white shadow-[0_20px_50px_-14px_rgba(109,40,217,0.45)]">
+        <div className="pointer-events-none absolute -right-14 -top-16 h-72 w-72 rounded-full bg-fuchsia-400/25 blur-3xl" />
+        <div className="pointer-events-none absolute left-1/3 -bottom-24 h-64 w-64 rounded-full bg-indigo-400/25 blur-3xl" />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.08]"
+          style={{
+            backgroundImage: "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
+            backgroundSize: "24px 24px",
+          }}
+        />
 
-        <div className="pointer-events-none absolute right-6 bottom-4 opacity-10 hidden sm:block">
-          <svg width="170" height="170" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2C9 7 4 9 4 14a8 8 0 0 0 16 0c0-5-5-7-8-12z" />
-            <path d="M12 22a8 8 0 0 1-8-8c0-3.5 2-6 5-8" />
-            <path d="M12 22a8 8 0 0 0 8-8c0-3.5-2-6-5-8" />
-          </svg>
-        </div>
-
-        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-3xl space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md border border-white/20 text-violet-100 shadow-xs">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-7 space-y-3.5">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wider backdrop-blur-md border border-white/25 text-violet-100">
               <Icon name="school" size={14} className="text-amber-300" />
-              <span>LỚP HỌC CỦA TÔI</span>
+              <span>Không gian lớp học của bạn</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white drop-shadow-xs">
+            <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
               Lớp học &amp; Bài tập
             </h1>
 
-            <p className="text-sm sm:text-base text-violet-100/90 leading-relaxed max-w-2xl font-normal">
-              Tham gia lớp bằng mã giáo viên chia sẻ, theo dõi tiến độ từng môn, hoàn thành bài tập được giao và quản lý lịch học của bạn.
+            <p className="text-sm sm:text-[15px] text-violet-100/90 leading-relaxed max-w-xl">
+              Quản lý toàn bộ lớp học, hoàn thành bài tập đúng hạn, theo dõi tiến độ từng môn và kết nối trực tiếp với giáo viên.
             </p>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1 text-xs font-semibold">
-              <div className="flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 backdrop-blur-xs border border-white/15">
-                <Icon name="book" size={15} className="text-emerald-300" />
-                <span>{enrichedClasses.length} lớp đang học</span>
-              </div>
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <button
                 type="button"
-                onClick={() => setActiveFilter((prev) => (prev === "pending" ? "all" : "pending"))}
-                className="flex items-center gap-1.5 rounded-xl bg-amber-400/20 px-3 py-1.5 backdrop-blur-xs border border-amber-300/30 text-amber-100 hover:bg-amber-400/30 transition-colors cursor-pointer"
+                onClick={() => {
+                  setJoinError("");
+                  setIsCodeModalOpen(true);
+                }}
+                className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-xs sm:text-sm font-extrabold text-violet-700 shadow-lg transition-all hover:-translate-y-0.5 hover:bg-violet-50 cursor-pointer"
               >
-                <Icon name="target" size={15} className="text-amber-300" />
-                <span>{totalPendingAssignments} bài tập cần làm</span>
+                <Icon name="key" size={16} />
+                <span>Nhập mã tham gia lớp</span>
               </button>
+
               <button
                 type="button"
-                onClick={() => setActiveFilter((prev) => (prev === "completed" ? "all" : "completed"))}
-                className="flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 backdrop-blur-xs border border-white/15 hover:bg-white/20 transition-colors cursor-pointer"
+                disabled={!studentCode}
+                onClick={() => void copyStudentCode()}
+                className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-3 text-xs font-bold text-white backdrop-blur-md border border-white/25 transition-all hover:bg-white/25 cursor-pointer disabled:opacity-60"
               >
-                <Icon name="award" size={15} className="text-sky-300" />
-                <span>{completedClassesCount} lớp hoàn thành</span>
+                <Icon name={copiedId ? "check" : "copy"} size={15} />
+                <span>
+                  {copiedId
+                    ? "Đã sao chép Mã ID"
+                    : studentCode
+                      ? `Mã ID: ${studentCode}`
+                      : loading
+                        ? "Đang tải mã ID..."
+                        : "Chưa có mã ID"}
+                </span>
               </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0 lg:flex-col lg:items-end">
+          {/* Right Frosted Bento KPI Grid */}
+          <div className="lg:col-span-5 grid grid-cols-3 gap-3">
             <button
               type="button"
-              onClick={() => {
-                setJoinError("");
-                setIsCodeModalOpen(true);
-              }}
-              className="flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-bold text-violet-700 shadow-md transition-all hover:bg-violet-50 hover:shadow-lg active:scale-95 cursor-pointer"
+              onClick={() => setActiveFilter("all")}
+              className="rounded-2xl bg-white/14 backdrop-blur-xl border border-white/25 p-4 text-left hover:bg-white/20 transition-all cursor-pointer"
             >
-              <Icon name="key" size={16} className="text-violet-600" />
-              <span>Nhập mã tham gia lớp</span>
+              <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center mb-2.5">
+                <Icon name="book" size={16} className="text-emerald-300" />
+              </div>
+              <div className="text-2xl font-black text-white">{enrichedClasses.length}</div>
+              <div className="text-[11px] font-semibold text-violet-100/85 mt-0.5">Lớp đang học</div>
             </button>
 
             <button
               type="button"
-              disabled={!studentCode}
-              onClick={() => void copyStudentCode()}
-              className="flex items-center gap-1.5 rounded-2xl bg-white/15 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-md border border-white/20 transition-all hover:bg-white/25 active:scale-95 cursor-pointer disabled:opacity-60"
+              onClick={() => setActiveFilter((prev) => (prev === "pending" ? "all" : "pending"))}
+              className="rounded-2xl bg-white/14 backdrop-blur-xl border border-white/25 p-4 text-left hover:bg-white/20 transition-all cursor-pointer"
             >
-              <Icon name={copiedId ? "check" : "copy"} size={15} className="text-violet-100" />
-              <span>
-                {copiedId
-                  ? "Đã sao chép mã ID"
-                  : studentCode
-                    ? `Mã ID: ${studentCode}`
-                    : loading
-                      ? "Đang tải mã ID..."
-                      : "Chưa có mã ID"}
-              </span>
+              <div className="w-8 h-8 rounded-xl bg-amber-400/25 flex items-center justify-center mb-2.5">
+                <Icon name="target" size={16} className="text-amber-200" />
+              </div>
+              <div className="text-2xl font-black text-white">{totalPendingAssignments}</div>
+              <div className="text-[11px] font-semibold text-violet-100/85 mt-0.5">Bài cần làm</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveFilter((prev) => (prev === "completed" ? "all" : "completed"))}
+              className="rounded-2xl bg-white/14 backdrop-blur-xl border border-white/25 p-4 text-left hover:bg-white/20 transition-all cursor-pointer"
+            >
+              <div className="w-8 h-8 rounded-xl bg-sky-400/25 flex items-center justify-center mb-2.5">
+                <Icon name="award" size={16} className="text-sky-200" />
+              </div>
+              <div className="text-2xl font-black text-white">{completedClassesCount}</div>
+              <div className="text-[11px] font-semibold text-violet-100/85 mt-0.5">Hoàn thành</div>
             </button>
           </div>
         </div>
@@ -617,20 +616,20 @@ export default function StudentClassrooms({
       {/* Invitations */}
       {invitations.map((invitation) => (
         <section
-          className="rounded-3xl border border-violet-200 bg-gradient-to-r from-white to-violet-50/70 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs"
+          className="rounded-3xl border border-violet-200 bg-gradient-to-r from-white via-violet-50/50 to-fuchsia-50/40 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
           key={invitation.id}
           role="alert"
           aria-live="polite"
         >
           <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-            <span className="w-10 h-10 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
+            <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <Icon name="bell" size={18} />
             </span>
             <div className="min-w-0">
-              <div className="text-[10.5px] font-bold uppercase tracking-wider text-violet-600">
-                Lời mời vào lớp
+              <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-violet-600">
+                Lời mời vào lớp mới
               </div>
-              <div className="text-sm font-bold text-slate-800">
+              <div className="text-sm font-bold text-slate-900">
                 {invitation.teacherName} mời bạn vào {invitation.classroomName} ({invitation.classroomLabel})
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -648,7 +647,7 @@ export default function StudentClassrooms({
             </button>
             <button
               type="button"
-              className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-xs cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-xs font-bold shadow-sm cursor-pointer"
               onClick={() => void respondToInvite(invitation, "accepted")}
             >
               Chấp nhận
@@ -685,8 +684,8 @@ export default function StudentClassrooms({
         </p>
       )}
 
-      {/* Search & Filter Bar matching Extra Classes UI */}
-      <section className="space-y-4">
+      {/* Floating Command Toolbar */}
+      <section className="rounded-3xl bg-white border border-violet-100/90 shadow-[0_10px_30px_-10px_rgba(109,40,217,0.08)] p-4 sm:p-5 space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between">
           <div className="relative flex-1">
             <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-violet-500">
@@ -697,7 +696,7 @@ export default function StudentClassrooms({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm theo tên lớp học, giáo viên, môn học hoặc mã lớp..."
-              className="w-full rounded-2xl border border-slate-200/90 bg-white py-3.5 pl-11 pr-10 text-sm font-medium text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-500/10"
+              className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3 pl-11 pr-10 text-sm font-medium text-slate-800 placeholder-slate-400 transition-all focus:bg-white focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-500/10"
             />
             {search && (
               <button
@@ -712,35 +711,36 @@ export default function StudentClassrooms({
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="hidden sm:flex rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
+            <div className="inline-flex rounded-2xl border border-slate-200 bg-slate-50 p-1">
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
-                className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                   viewMode === "grid"
-                    ? "bg-violet-600 text-white shadow-xs"
+                    ? "bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-xs"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
-                Lưới
+                <Icon name="grid" size={14} />
+                <span>Thẻ nổi bật</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode("compact")}
-                className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                   viewMode === "compact"
-                    ? "bg-violet-600 text-white shadow-xs"
+                    ? "bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-xs"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
-                Thu gọn
+                <Icon name="list" size={14} />
+                <span>Thu gọn</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Filter pills row */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
           {filterPills.map((pill) => {
             const isActive = activeFilter === pill.id;
             return (
@@ -748,10 +748,10 @@ export default function StudentClassrooms({
                 key={pill.id}
                 type="button"
                 onClick={() => setActiveFilter(pill.id)}
-                className={`flex items-center gap-1.5 whitespace-nowrap rounded-2xl px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 whitespace-nowrap rounded-2xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
                   isActive
-                    ? "bg-violet-700 text-white shadow-sm shadow-violet-200 ring-2 ring-violet-700/20"
-                    : "bg-white text-slate-600 border border-slate-200/80 hover:bg-violet-50/50 hover:text-violet-700 hover:border-violet-200"
+                    ? "bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-200"
+                    : "bg-slate-50 text-slate-600 border border-slate-200/80 hover:bg-violet-50 hover:text-violet-700 hover:border-violet-200"
                 }`}
               >
                 <Icon
@@ -759,8 +759,13 @@ export default function StudentClassrooms({
                   size={14}
                   className={isActive ? "text-white" : "text-violet-500"}
                 />
-                <span>
-                  {pill.label} ({pill.count})
+                <span>{pill.label}</span>
+                <span
+                  className={`ml-0.5 rounded-full px-2 py-0.5 text-[10.5px] font-extrabold ${
+                    isActive ? "bg-white/20 text-white" : "bg-white text-slate-700 border border-slate-200"
+                  }`}
+                >
+                  {pill.count}
                 </span>
               </button>
             );
@@ -792,7 +797,7 @@ export default function StudentClassrooms({
           <button
             type="button"
             onClick={() => setIsCodeModalOpen(true)}
-            className="flex items-center gap-2 rounded-2xl bg-violet-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-violet-700 active:scale-95 transition-all cursor-pointer"
+            className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:from-violet-700 hover:to-indigo-700 cursor-pointer"
           >
             <Icon name="key" size={15} />
             <span>Nhập mã tham gia lớp</span>
@@ -815,238 +820,295 @@ export default function StudentClassrooms({
             Xem tất cả lớp học
           </button>
         </div>
-      ) : (
-        <section className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-slate-50/70 via-purple-50/25 to-white px-5 py-4 sm:px-6">
-            <div>
-              <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
-                Danh sách lớp học của bạn
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Bấm vào thẻ lớp để xem bài tập, đánh giá, hỏi đáp với giáo viên và nhận chứng nhận.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="rounded-2xl bg-white border border-slate-200/80 px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs">
-                <span className="text-violet-700 font-extrabold mr-1">{filteredClasses.length}</span>
-                lớp
-              </span>
-            </div>
-          </div>
-
-          <div className="p-5 sm:p-6 bg-slate-50/40">
-            <div
-              className={`grid gap-4 sm:gap-5 ${
-                viewMode === "compact"
-                  ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-                  : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-              }`}
-            >
-              {filteredClasses.map((item) => {
-                const {
-                  classroom,
-                  code,
-                  teacherName,
-                  teacherInitials,
-                  description,
-                  studentCount,
-                  assignments: classAssignments,
-                  pendingCount,
-                  completedCount,
-                  progress,
-                  isCompleted,
-                } = item;
-                const isFav = favorites.includes(classroom.id);
-                const firstPending = classAssignments.find((a) => !a.submission && a.questions?.length);
-
-                return (
-                  <article
-                    key={classroom.id}
-                    className={`group relative flex flex-col justify-between rounded-2xl border transition-all duration-200 p-5 ${
-                      isCompleted
-                        ? "border-emerald-200/90 bg-gradient-to-b from-emerald-50/40 via-white to-white shadow-xs hover:border-emerald-300 hover:shadow-md"
-                        : pendingCount > 0
-                          ? "border-violet-200/90 bg-white shadow-xs hover:-translate-y-1 hover:border-violet-300 hover:shadow-md"
-                          : "border-slate-200/90 bg-white shadow-xs hover:-translate-y-1 hover:border-violet-300 hover:shadow-md"
-                    }`}
+      ) : viewMode === "compact" ? (
+        <div className="space-y-3">
+          {filteredClasses.map((item) => {
+            const firstPending = item.assignments.find((a) => !a.submission && a.questions?.length);
+            const isFav = favorites.includes(item.classroom.id);
+            return (
+              <article
+                key={item.classroom.id}
+                className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs hover:border-violet-300 hover:shadow-md transition-all"
+              >
+                <div className="flex items-center gap-4 min-w-0">
+                  <div
+                    onClick={() => openClassDetail(item.classroom.id)}
+                    className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${getCardHeaderGradient(
+                      item.classroom.color,
+                      item.classroom.subject
+                    )} text-white font-black text-base flex items-center justify-center shrink-0 cursor-pointer shadow-sm`}
                   >
-                    <div>
-                      {/* Top badges + Favorite */}
-                      <div className="flex items-start justify-between gap-2 mb-3">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span
-                            className={`rounded-lg border px-2.5 py-1 text-xs font-bold tracking-tight shadow-2xs ${getSubjectBadgeStyle(
-                              classroom.subject || "Toán"
-                            )}`}
-                          >
-                            {classroom.subject || "Toán"}
+                    {item.classroom.label || item.classroom.name.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3
+                        onClick={() => openClassDetail(item.classroom.id)}
+                        className="text-base font-extrabold text-slate-900 hover:text-violet-700 cursor-pointer truncate"
+                      >
+                        {item.classroom.name}
+                      </h3>
+                      <span className="rounded-lg bg-violet-50 border border-violet-200 px-2 py-0.5 text-[11px] font-bold text-violet-700">
+                        {item.classroom.subject || "Toán"}
+                      </span>
+                      {item.code && (
+                        <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-mono font-semibold text-slate-600">
+                          {item.code}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-3">
+                      <span className="font-semibold text-slate-700">GV: {item.teacherName}</span>
+                      <span>•</span>
+                      <span>{item.studentCount} học sinh</span>
+                      <span>•</span>
+                      <span>
+                        Tiến độ: <b className="text-violet-700">{item.progress}%</b> ({item.completedCount}/{item.assignments.length} bài)
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => toggleFavorite(item.classroom.id)}
+                    className={`h-9 w-9 rounded-xl border flex items-center justify-center cursor-pointer ${
+                      isFav
+                        ? "border-rose-200 bg-rose-50 text-rose-500"
+                        : "border-slate-200 bg-white text-slate-400 hover:text-rose-500"
+                    }`}
+                    aria-label="Yêu thích"
+                  >
+                    <Icon name="heart" size={15} fill={isFav ? "currentColor" : "none"} />
+                  </button>
+                  {firstPending ? (
+                    <button
+                      type="button"
+                      onClick={() => onStartAssignment(firstPending)}
+                      className="rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:from-violet-700 hover:to-indigo-700 cursor-pointer"
+                    >
+                      Làm bài ({item.pendingCount})
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => openClassDetail(item.classroom.id)}
+                    className="rounded-xl border border-violet-200 bg-violet-50 px-3.5 py-2 text-xs font-bold text-violet-700 hover:bg-violet-100 cursor-pointer"
+                  >
+                    Chi tiết
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch">
+          {filteredClasses.map((item) => {
+            const {
+              classroom,
+              code,
+              teacherName,
+              teacherInitials,
+              description,
+              studentCount,
+              assignments: classAssignments,
+              pendingCount,
+              completedCount,
+              progress,
+              isCompleted,
+            } = item;
+            const isFav = favorites.includes(classroom.id);
+            const firstPending = classAssignments.find((a) => !a.submission && a.questions?.length);
+            const headerGrad = getCardHeaderGradient(classroom.color, classroom.subject);
+
+            return (
+              <article
+                key={classroom.id}
+                className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_8px_28px_-8px_rgba(32,32,56,0.08)] hover:-translate-y-1.5 hover:border-violet-300 hover:shadow-[0_20px_40px_-12px_rgba(109,40,217,0.2)] transition-all duration-300"
+              >
+                <div>
+                  {/* Bold Colored Top Header Band */}
+                  <div
+                    onClick={() => openClassDetail(classroom.id)}
+                    className={`relative cursor-pointer bg-gradient-to-br ${headerGrad} px-5 pt-5 pb-8 text-white overflow-hidden`}
+                  >
+                    <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/15 transition-transform duration-500 group-hover:scale-110" />
+                    <div className="pointer-events-none absolute right-10 -bottom-10 h-20 w-20 rounded-full bg-white/10" />
+
+                    <div className="relative z-10 flex items-center justify-between gap-2 mb-4">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/25 px-3 py-1 text-[11px] font-bold">
+                        <Icon name="book" size={12} />
+                        <span>{classroom.subject || "Toán"}</span>
+                      </span>
+
+                      <div className="flex items-center gap-1.5">
+                        {pendingCount > 0 ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-extrabold text-violet-700 shadow-xs">
+                            <span className="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse" />
+                            {pendingCount} bài cần làm
                           </span>
-                          {code && (
-                            <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 border border-slate-200/60 font-mono">
-                              {code}
-                            </span>
-                          )}
-                        </div>
+                        ) : isCompleted ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/25 border border-emerald-200/40 px-2.5 py-1 text-[11px] font-bold text-white">
+                            <Icon name="check" size={12} />
+                            Hoàn thành
+                          </span>
+                        ) : code ? (
+                          <span className="rounded-full bg-black/20 px-2.5 py-1 text-[11px] font-mono font-semibold text-white/95">
+                            {code}
+                          </span>
+                        ) : null}
 
                         <button
                           type="button"
-                          onClick={() => toggleFavorite(classroom.id)}
-                          aria-label={isFav ? "Bỏ khỏi yêu thích" : "Thêm vào yêu thích"}
-                          className={`flex h-7 w-7 items-center justify-center rounded-lg border transition-colors cursor-pointer shrink-0 ${
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleFavorite(classroom.id);
+                          }}
+                          aria-label={isFav ? "Bỏ yêu thích" : "Yêu thích"}
+                          className={`flex h-7 w-7 items-center justify-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${
                             isFav
-                              ? "border-rose-200 bg-rose-50 text-rose-500"
-                              : "border-slate-200 bg-white text-slate-400 hover:text-rose-500"
+                              ? "bg-white text-rose-500 border-white"
+                              : "bg-white/15 text-white border-white/25 hover:bg-white/30"
                           }`}
                         >
-                          <Icon name="heart" size={14} fill={isFav ? "currentColor" : "none"} />
+                          <Icon name="heart" size={13} fill={isFav ? "currentColor" : "none"} />
                         </button>
                       </div>
+                    </div>
 
-                      {/* Class Title */}
-                      <h3
-                        onClick={() => openClassDetail(classroom.id)}
-                        className="text-base font-bold text-slate-900 group-hover:text-violet-700 transition-colors line-clamp-2 cursor-pointer leading-snug mb-2"
-                      >
-                        {classroom.name}
-                      </h3>
+                    <h3 className="relative z-10 text-xl font-extrabold leading-snug tracking-tight text-white line-clamp-2 min-h-[52px] flex items-end">
+                      {classroom.name}
+                    </h3>
+                  </div>
 
-                      {/* Teacher Row */}
-                      <div className="flex items-center gap-2.5 mb-2.5">
+                  {/* Overlapping Teacher Pill */}
+                  <div className="px-5 -mt-5 relative z-20">
+                    <div className="flex items-center justify-between gap-2 rounded-2xl bg-white border border-slate-100 shadow-md px-3.5 py-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <div
-                          className={`flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br ${avatarGradientFor(
+                          className={`flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br ${avatarGradientFor(
                             classroom.id
-                          )} text-[10px] font-extrabold text-white shrink-0`}
+                          )} text-xs font-extrabold text-white shrink-0 shadow-xs`}
                         >
                           {teacherInitials}
                         </div>
-                        <span className="text-xs font-semibold text-slate-700 truncate">
-                          GV: {teacherName}
-                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Giáo viên
+                          </div>
+                          <div className="text-xs font-bold text-slate-800 truncate">{teacherName}</div>
+                        </div>
                       </div>
-
-                      {/* Description */}
-                      <p
-                        className={`text-xs text-slate-500 leading-relaxed mb-4 ${
-                          viewMode === "compact" ? "line-clamp-2" : "line-clamp-3"
-                        }`}
+                      <button
+                        type="button"
+                        onClick={() => openClassDetail(classroom.id)}
+                        className="rounded-xl bg-violet-50 px-2.5 py-1.5 text-[11px] font-bold text-violet-700 hover:bg-violet-100 cursor-pointer shrink-0"
                       >
-                        {description}
-                      </p>
+                        Chi tiết
+                      </button>
+                    </div>
+                  </div>
 
-                      {/* Progress & Stats */}
-                      <div className="space-y-2 mb-4 text-xs font-medium text-slate-600">
-                        <div className="flex items-center justify-between text-[11px] text-slate-500">
-                          <span className="flex items-center gap-1.5 font-medium">
-                            <Icon name="users" size={13} className="text-slate-400" />
-                            Sĩ số: <b className="text-slate-800">{studentCount}</b> HS
-                          </span>
-                          <span
-                            className={`font-semibold ${
-                              pendingCount > 0
-                                ? "text-rose-600"
-                                : isCompleted
-                                  ? "text-emerald-600"
-                                  : "text-slate-400"
-                            }`}
-                          >
-                            {pendingCount > 0
-                              ? `${pendingCount} bài cần làm`
-                              : isCompleted
-                                ? "Đã hoàn thành"
-                                : `${classAssignments.length} bài tập`}
-                          </span>
+                  {/* Body */}
+                  <div className="px-5 pt-4 pb-5 space-y-4">
+                    <p className="text-[13px] text-slate-500 leading-relaxed line-clamp-2 min-h-[40px]">
+                      {description}
+                    </p>
+
+                    {/* 2 Bento Mini Metrics */}
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div className="rounded-2xl bg-slate-50 border border-slate-100 px-3 py-2.5">
+                        <div className="text-[10.5px] font-semibold text-slate-400">Sĩ số lớp</div>
+                        <div className="text-sm font-extrabold text-slate-800 mt-0.5 flex items-center gap-1.5">
+                          <Icon name="users" size={14} className="text-violet-500" />
+                          <span>{studentCount} học sinh</span>
                         </div>
+                      </div>
 
-                        <div>
-                          <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1">
-                            <span>
-                              Tiến độ bài tập: <b className="text-slate-800">{completedCount}/{classAssignments.length}</b>
-                            </span>
-                            <span className="font-bold text-violet-700">{progress}%</span>
-                          </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                            <div
-                              className={`h-full rounded-full transition-all duration-300 ${
-                                isCompleted ? "bg-emerald-500" : "bg-violet-500"
-                              }`}
-                              style={{ width: `${Math.max(progress, classAssignments.length > 0 ? 6 : 0)}%` }}
-                            />
-                          </div>
+                      <div className="rounded-2xl bg-violet-50/60 border border-violet-100 px-3 py-2.5">
+                        <div className="text-[10.5px] font-semibold text-violet-500">Tiến độ bài tập</div>
+                        <div className="text-sm font-extrabold text-violet-900 mt-0.5">
+                          {completedCount}/{classAssignments.length} bài ({progress}%)
                         </div>
                       </div>
                     </div>
 
-                    {/* Card Footer */}
-                    <div className="pt-2.5 border-t border-slate-100/80 flex items-center gap-2">
-                      {firstPending ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => onStartAssignment(firstPending)}
-                            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 py-2.5 px-3 text-xs font-bold text-white shadow-sm shadow-violet-200 transition-all hover:from-violet-700 hover:to-indigo-700 active:scale-95 cursor-pointer"
-                          >
-                            <Icon name="play" size={13} />
-                            <span>Làm bài ngay</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openClassDetail(classroom.id)}
-                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:border-violet-300 hover:text-violet-700 transition-colors cursor-pointer shrink-0"
-                            title="Chi tiết lớp học"
-                          >
-                            <Icon name="eye" size={15} />
-                          </button>
-                        </>
-                      ) : isCompleted ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => openClassDetail(classroom.id)}
-                            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-800 py-2.5 px-3 text-xs font-bold transition-all cursor-pointer"
-                          >
-                            <Icon name="check" size={14} className="text-emerald-600" />
-                            <span>Xem lớp học</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setCertificateClassId(classroom.id)}
-                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer shrink-0"
-                            title="Nhận chứng chỉ"
-                          >
-                            <Icon name="award" size={15} />
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => openClassDetail(classroom.id)}
-                          className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50/70 hover:bg-violet-100 py-2.5 px-4 text-xs font-bold text-violet-700 transition-all cursor-pointer"
-                        >
-                          <Icon name="eye" size={14} />
-                          <span>Xem chi tiết lớp</span>
-                        </button>
-                      )}
+                    {/* Progress bar */}
+                    <div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div
+                          className={`h-full rounded-full transition-all duration-300 ${
+                            isCompleted
+                              ? "bg-gradient-to-r from-emerald-500 to-teal-500"
+                              : "bg-gradient-to-r from-violet-600 to-indigo-500"
+                          }`}
+                          style={{ width: `${Math.max(progress, classAssignments.length > 0 ? 8 : 0)}%` }}
+                        />
+                      </div>
                     </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+                  </div>
+                </div>
+
+                {/* Action Dock */}
+                <div className="px-5 pb-5 pt-1 flex items-center gap-2">
+                  {firstPending ? (
+                    <button
+                      type="button"
+                      onClick={() => onStartAssignment(firstPending)}
+                      className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 py-3 px-4 text-xs font-bold text-white shadow-md shadow-violet-200 transition-all hover:from-violet-700 hover:to-indigo-700 active:scale-95 cursor-pointer"
+                    >
+                      <Icon name="play" size={14} />
+                      <span>Làm bài ngay ({firstPending.title})</span>
+                    </button>
+                  ) : isCompleted ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => openClassDetail(classroom.id)}
+                        className="flex-1 flex items-center justify-center gap-1.5 rounded-2xl bg-emerald-100/90 hover:bg-emerald-200/80 py-3 px-4 text-xs font-bold text-emerald-800 transition-colors cursor-pointer"
+                      >
+                        <Icon name="check" size={14} />
+                        <span>Đã hoàn thành lớp</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCertificateClassId(classroom.id)}
+                        className="flex h-10 w-10 items-center justify-center rounded-2xl border border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50 cursor-pointer shrink-0"
+                        title="Nhận chứng chỉ"
+                      >
+                        <Icon name="award" size={16} />
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openClassDetail(classroom.id)}
+                      className="flex w-full items-center justify-center gap-2 rounded-2xl border border-violet-200 bg-violet-50/70 hover:bg-violet-100 py-3 px-4 text-xs font-bold text-violet-700 transition-colors cursor-pointer"
+                    >
+                      <Icon name="eye" size={15} />
+                      <span>Vào xem chi tiết lớp</span>
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
       )}
 
-      {/* Assignments & Schedule Grid matching Extra Classes aesthetic */}
+      {/* Assignments & Schedule Bento Row */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Assignments / Exams Card */}
-        <div className="xl:col-span-7 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-slate-50/70 via-purple-50/25 to-white px-5 py-4 sm:px-6">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
+        <div className="xl:col-span-7 overflow-hidden rounded-[28px] border border-slate-200/90 bg-white shadow-[0_10px_30px_-10px_rgba(32,32,56,0.06)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-slate-50/80 via-violet-50/40 to-white px-5 py-4 sm:px-6">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-xs">
                 <Icon name="target" size={18} />
               </div>
               <div>
                 <h2 className="text-base font-extrabold text-slate-900">Bài tập &amp; Đề thi được giao</h2>
-                <p className="text-xs text-slate-500">Tổng hợp bài tập từ tất cả các lớp học của bạn</p>
+                <p className="text-xs text-slate-500">Tổng hợp bài tập từ tất cả các lớp học</p>
               </div>
             </div>
 
@@ -1065,7 +1127,7 @@ export default function StudentClassrooms({
                   onClick={() => setExamFilter(tab.id)}
                   className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                     examFilter === tab.id
-                      ? "bg-violet-600 text-white"
+                      ? "bg-violet-600 text-white shadow-xs"
                       : "bg-slate-100 text-slate-600 hover:bg-violet-50 hover:text-violet-700"
                   }`}
                 >
@@ -1084,18 +1146,23 @@ export default function StudentClassrooms({
               filteredExams.map((assign) => (
                 <div
                   key={assign.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs hover:border-violet-200 transition-colors"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs hover:border-violet-200 transition-colors"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
+                      <span
+                        className={`h-2.5 w-2.5 rounded-full shrink-0 ${
+                          assign.submission ? "bg-emerald-500" : "bg-violet-500"
+                        }`}
+                      />
                       <span className="text-sm font-bold text-slate-800">{assign.title}</span>
                       {assign.isAdaptive && (
-                        <span className="rounded-md bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-700">
+                        <span className="rounded-lg bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-700">
                           Cá nhân hóa AI
                         </span>
                       )}
                     </div>
-                    <div className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-2">
+                    <div className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-2 pl-4">
                       {assign.classroom?.name && (
                         <span className="font-semibold text-violet-700">{assign.classroom.name}</span>
                       )}
@@ -1128,10 +1195,10 @@ export default function StudentClassrooms({
         </div>
 
         {/* Schedule Card */}
-        <div className="xl:col-span-5 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-slate-50/70 via-purple-50/25 to-white px-5 py-4 sm:px-6">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
+        <div className="xl:col-span-5 overflow-hidden rounded-[28px] border border-slate-200/90 bg-white shadow-[0_10px_30px_-10px_rgba(32,32,56,0.06)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-slate-50/80 via-indigo-50/40 to-white px-5 py-4 sm:px-6">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-xs">
                 <Icon name="calendar" size={18} />
               </div>
               <div>
@@ -1242,7 +1309,7 @@ export default function StudentClassrooms({
                 {assignments.map((assign) => (
                   <div
                     key={assign.id}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3"
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5"
                   >
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-slate-800 truncate">{assign.title}</div>
@@ -1273,7 +1340,7 @@ export default function StudentClassrooms({
         </div>
       </section>
 
-      {/* Class Detail Modal matching Extra Classes Modal style */}
+      {/* Class Detail Modal */}
       {detailClass && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
@@ -1282,8 +1349,9 @@ export default function StudentClassrooms({
           />
           <div className="relative w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl border border-slate-100 z-10 max-h-[90vh] flex flex-col">
             <div
-              className={`bg-gradient-to-r ${getBannerGradientForColor(
-                detailClass.classroom.color
+              className={`bg-gradient-to-r ${getCardHeaderGradient(
+                detailClass.classroom.color,
+                detailClass.classroom.subject
               )} p-6 text-white shrink-0`}
             >
               <div className="flex items-start justify-between gap-4">
@@ -1295,12 +1363,6 @@ export default function StudentClassrooms({
                     {detailClass.code && (
                       <span className="rounded-lg bg-amber-400/20 backdrop-blur-xs px-2 py-0.5 text-xs font-semibold text-amber-100 border border-amber-300/30 font-mono">
                         Mã lớp: {detailClass.code}
-                      </span>
-                    )}
-                    {detailClass.isCompleted && (
-                      <span className="flex items-center gap-1 rounded-lg bg-emerald-500/25 px-2.5 py-0.5 text-xs font-bold text-emerald-100 border border-emerald-300/30">
-                        <Icon name="check" size={13} />
-                        Hoàn thành 100%
                       </span>
                     )}
                   </div>
@@ -1333,7 +1395,6 @@ export default function StudentClassrooms({
               </div>
             </div>
 
-            {/* Modal Tabs */}
             <div className="flex border-b border-slate-100 bg-slate-50/80 px-6 shrink-0 overflow-x-auto">
               {[
                 { id: "assignments" as const, label: `Bài tập (${detailClass.assignments.length})` },
@@ -1545,7 +1606,7 @@ export default function StudentClassrooms({
         </div>
       )}
 
-      {/* Enter Invite Code Modal matching Extra Classes EnterCodeModal */}
+      {/* Enter Invite Code Modal */}
       {isCodeModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div

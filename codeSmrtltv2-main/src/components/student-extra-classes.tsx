@@ -34,37 +34,32 @@ function getInitials(name: string) {
   );
 }
 
-function getSubjectBadgeStyle(subject: string) {
-  const normalized = subject.toLowerCase();
-  if (normalized.includes("nâng cao")) return "bg-indigo-100 text-indigo-800 border-indigo-200";
-  if (normalized.includes("tư duy")) return "bg-purple-100 text-purple-800 border-purple-200";
-  if (normalized.includes("toán")) return "bg-blue-100 text-blue-800 border-blue-200";
-  if (normalized.includes("tiếng việt") || normalized.includes("văn")) {
-    return "bg-rose-100 text-rose-800 border-rose-200";
-  }
-  if (normalized.includes("anh") || normalized.includes("english")) {
-    return "bg-sky-100 text-sky-800 border-sky-200";
-  }
-  if (normalized.includes("stem") || normalized.includes("robot") || normalized.includes("khoa")) {
-    return "bg-emerald-100 text-emerald-800 border-emerald-200";
-  }
-  return "bg-slate-100 text-slate-800 border-slate-200";
-}
-
-function getBannerGradientForColor(color?: string) {
+function getCardHeaderGradient(color?: string, subject?: string) {
   switch (color) {
     case "blue":
-      return "from-blue-600 via-blue-700 to-indigo-700";
+      return "from-blue-600 via-blue-600 to-indigo-700";
     case "teal":
     case "green":
-      return "from-emerald-600 via-teal-600 to-emerald-700";
+      return "from-emerald-600 via-teal-600 to-cyan-700";
     case "pink":
-      return "from-rose-600 via-pink-600 to-fuchsia-700";
+      return "from-rose-500 via-pink-600 to-fuchsia-700";
     case "amber":
-      return "from-amber-500 via-orange-500 to-amber-600";
-    default:
-      return "from-violet-700 via-purple-700 to-indigo-800";
+      return "from-amber-500 via-orange-500 to-rose-500";
+    default: {
+      const s = (subject || "").toLowerCase();
+      if (s.includes("anh")) return "from-sky-500 via-blue-600 to-indigo-600";
+      if (s.includes("việt")) return "from-rose-500 via-pink-600 to-purple-600";
+      if (s.includes("nâng cao") || s.includes("stem")) {
+        return "from-emerald-600 via-teal-600 to-indigo-700";
+      }
+      if (s.includes("tư duy")) return "from-purple-600 via-violet-600 to-fuchsia-600";
+      return "from-violet-600 via-purple-600 to-indigo-700";
+    }
   }
+}
+
+function getBannerGradientForColor(color?: string, subject?: string) {
+  return getCardHeaderGradient(color, subject);
 }
 
 export default function StudentExtraClasses({ onToast }: { onToast: (msg: string) => void }) {
@@ -261,82 +256,96 @@ export default function StudentExtraClasses({ onToast }: { onToast: (msg: string
 
   return (
     <div className="space-y-6">
-      {/* Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl border border-violet-100 bg-gradient-to-br from-violet-600 via-indigo-600 to-purple-700 p-6 sm:p-8 text-white shadow-lg shadow-violet-200/50">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-pink-400/20 blur-3xl" />
-        <div className="pointer-events-none absolute right-40 -bottom-16 h-60 w-60 rounded-full bg-violet-400/20 blur-2xl" />
-        <div className="pointer-events-none absolute left-1/3 top-0 h-40 w-40 rounded-full bg-amber-400/10 blur-xl" />
+      {/* Bold Bento Hero Banner matching Classrooms */}
+      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#5b21b6] via-[#6d28d9] to-[#9333ea] p-6 sm:p-8 text-white shadow-[0_20px_50px_-14px_rgba(109,40,217,0.45)]">
+        <div className="pointer-events-none absolute -right-14 -top-16 h-72 w-72 rounded-full bg-fuchsia-400/25 blur-3xl" />
+        <div className="pointer-events-none absolute left-1/3 -bottom-24 h-64 w-64 rounded-full bg-indigo-400/25 blur-3xl" />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.08]"
+          style={{
+            backgroundImage: "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
+            backgroundSize: "24px 24px",
+          }}
+        />
 
-        <div className="pointer-events-none absolute right-6 bottom-4 opacity-10 hidden sm:block">
-          <svg width="170" height="170" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2C9 7 4 9 4 14a8 8 0 0 0 16 0c0-5-5-7-8-12z" />
-            <path d="M12 22a8 8 0 0 1-8-8c0-3.5 2-6 5-8" />
-            <path d="M12 22a8 8 0 0 0 8-8c0-3.5-2-6-5-8" />
-          </svg>
-        </div>
-
-        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-3xl space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md border border-white/20 text-violet-100 shadow-xs">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-7 space-y-3.5">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wider backdrop-blur-md border border-white/25 text-violet-100">
               <Icon name="sparkles" size={14} className="text-amber-300" />
-              <span>KHÁM PHÁ LỚP HỌC THÊM</span>
+              <span>Khám phá lớp học thêm</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white drop-shadow-xs">
+            <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
               Lớp học thêm &amp; Thầy cô giáo
             </h1>
 
-            <p className="text-sm sm:text-base text-violet-100/90 leading-relaxed max-w-2xl font-normal">
-              Tìm kiếm giáo viên trong trường, xem danh sách các lớp học thêm bồi dưỡng tư duy và gửi yêu cầu xin tham gia lớp để nhận bài tập đặc biệt!
+            <p className="text-sm sm:text-[15px] text-violet-100/90 leading-relaxed max-w-xl">
+              Tìm kiếm giáo viên trong trường, khám phá các câu lạc bộ bồi dưỡng tư duy và gửi yêu cầu xin tham gia lớp nhanh chóng.
             </p>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1 text-xs font-semibold">
-              <div className="flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 backdrop-blur-xs border border-white/15">
-                <Icon name="book" size={15} className="text-emerald-300" />
-                <span>{totalClassesCount} lớp đang mở</span>
-              </div>
-              <div className="flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 backdrop-blur-xs border border-white/15">
-                <Icon name="users" size={15} className="text-sky-300" />
-                <span>{teachers.length} thầy cô đồng hành</span>
-              </div>
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <button
                 type="button"
-                onClick={() => setActiveFilter((prev) => (prev === "joined" ? "all" : "joined"))}
-                className="flex items-center gap-1.5 rounded-xl bg-amber-400/20 px-3 py-1.5 backdrop-blur-xs border border-amber-300/30 text-amber-200 hover:bg-amber-400/30 transition-colors cursor-pointer"
+                onClick={() => {
+                  setCodeError("");
+                  setIsCodeModalOpen(true);
+                }}
+                className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-xs sm:text-sm font-extrabold text-violet-700 shadow-lg transition-all hover:-translate-y-0.5 hover:bg-violet-50 cursor-pointer"
               >
-                <Icon name="trophy" size={15} className="text-amber-300" />
-                <span>{joinedClassesCount} lớp bạn đã tham gia</span>
+                <Icon name="key" size={16} />
+                <span>Nhập mã mời lớp học</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsHowItWorksOpen(true)}
+                className="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-3 text-xs font-bold text-white backdrop-blur-md border border-white/25 transition-all hover:bg-white/25 cursor-pointer"
+              >
+                <Icon name="help" size={15} />
+                <span>Hướng dẫn xin vào lớp</span>
               </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0 lg:flex-col lg:items-end">
+          {/* Right Frosted Bento KPI Grid */}
+          <div className="lg:col-span-5 grid grid-cols-3 gap-3">
             <button
               type="button"
-              onClick={() => {
-                setCodeError("");
-                setIsCodeModalOpen(true);
-              }}
-              className="flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-bold text-violet-700 shadow-md transition-all hover:bg-violet-50 hover:shadow-lg active:scale-95 cursor-pointer"
+              onClick={() => setActiveFilter("all")}
+              className="rounded-2xl bg-white/14 backdrop-blur-xl border border-white/25 p-4 text-left hover:bg-white/20 transition-all cursor-pointer"
             >
-              <Icon name="key" size={16} className="text-violet-600" />
-              <span>Nhập mã mời lớp học</span>
+              <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center mb-2.5">
+                <Icon name="book" size={16} className="text-emerald-300" />
+              </div>
+              <div className="text-2xl font-black text-white">{totalClassesCount}</div>
+              <div className="text-[11px] font-semibold text-violet-100/85 mt-0.5">Lớp đang mở</div>
             </button>
+
+            <div className="rounded-2xl bg-white/14 backdrop-blur-xl border border-white/25 p-4 text-left">
+              <div className="w-8 h-8 rounded-xl bg-sky-400/25 flex items-center justify-center mb-2.5">
+                <Icon name="users" size={16} className="text-sky-200" />
+              </div>
+              <div className="text-2xl font-black text-white">{teachers.length}</div>
+              <div className="text-[11px] font-semibold text-violet-100/85 mt-0.5">Thầy cô</div>
+            </div>
 
             <button
               type="button"
-              onClick={() => setIsHowItWorksOpen(true)}
-              className="flex items-center gap-1.5 rounded-2xl bg-white/15 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-md border border-white/20 transition-all hover:bg-white/25 active:scale-95 cursor-pointer"
+              onClick={() => setActiveFilter((prev) => (prev === "joined" ? "all" : "joined"))}
+              className="rounded-2xl bg-white/14 backdrop-blur-xl border border-white/25 p-4 text-left hover:bg-white/20 transition-all cursor-pointer"
             >
-              <Icon name="help" size={15} className="text-violet-200" />
-              <span>Hướng dẫn xin vào lớp</span>
+              <div className="w-8 h-8 rounded-xl bg-amber-400/25 flex items-center justify-center mb-2.5">
+                <Icon name="trophy" size={16} className="text-amber-200" />
+              </div>
+              <div className="text-2xl font-black text-white">{joinedClassesCount}</div>
+              <div className="text-[11px] font-semibold text-violet-100/85 mt-0.5">Đã tham gia</div>
             </button>
           </div>
         </div>
       </section>
 
-      {/* Search & Filter Bar */}
-      <section className="space-y-4">
+      {/* Floating Command Toolbar */}
+      <section className="rounded-3xl bg-white border border-violet-100/90 shadow-[0_10px_30px_-10px_rgba(109,40,217,0.08)] p-4 sm:p-5 space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center justify-between">
           <div className="relative flex-1">
             <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-violet-500">
@@ -347,7 +356,7 @@ export default function StudentExtraClasses({ onToast }: { onToast: (msg: string
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm theo tên thầy cô, tên lớp học, môn học hoặc trường..."
-              className="w-full rounded-2xl border border-slate-200/90 bg-white py-3.5 pl-11 pr-10 text-sm font-medium text-slate-800 placeholder-slate-400 shadow-sm transition-all focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-500/10"
+              className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3 pl-11 pr-10 text-sm font-medium text-slate-800 placeholder-slate-400 transition-all focus:bg-white focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-500/10"
             />
             {search && (
               <button
@@ -367,7 +376,7 @@ export default function StudentExtraClasses({ onToast }: { onToast: (msg: string
                 value={selectedSchool}
                 onChange={(e) => setSelectedSchool(e.target.value)}
                 aria-label="Lọc theo trường"
-                className="h-11 rounded-2xl border border-slate-200 bg-white px-3.5 pr-8 text-xs font-semibold text-slate-700 shadow-sm transition-all focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/10"
+                className="h-11 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 pr-8 text-xs font-bold text-slate-700 focus:bg-white focus:border-violet-500 focus:outline-none"
               >
                 <option value="all">Tất cả các trường</option>
                 {schoolsList.map((school) => (
@@ -378,35 +387,36 @@ export default function StudentExtraClasses({ onToast }: { onToast: (msg: string
               </select>
             )}
 
-            <div className="hidden sm:flex rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
+            <div className="inline-flex rounded-2xl border border-slate-200 bg-slate-50 p-1">
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
-                className={`rounded-xl px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                   viewMode === "grid"
-                    ? "bg-violet-600 text-white shadow-xs"
+                    ? "bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-xs"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
-                Lưới
+                <Icon name="grid" size={14} />
+                <span>Thẻ nổi bật</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode("compact")}
-                className={`rounded-xl px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                   viewMode === "compact"
-                    ? "bg-violet-600 text-white shadow-xs"
+                    ? "bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-xs"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
-                Thu gọn
+                <Icon name="list" size={14} />
+                <span>Thu gọn</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Filter pills row */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
           {filterPills.map((pill) => {
             const isActive = activeFilter === pill.id;
             return (
@@ -414,10 +424,10 @@ export default function StudentExtraClasses({ onToast }: { onToast: (msg: string
                 key={pill.id}
                 type="button"
                 onClick={() => setActiveFilter(pill.id)}
-                className={`flex items-center gap-1.5 whitespace-nowrap rounded-2xl px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 whitespace-nowrap rounded-2xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
                   isActive
-                    ? "bg-violet-700 text-white shadow-sm shadow-violet-200 ring-2 ring-violet-700/20"
-                    : "bg-white text-slate-600 border border-slate-200/80 hover:bg-violet-50/50 hover:text-violet-700 hover:border-violet-200"
+                    ? "bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-200"
+                    : "bg-slate-50 text-slate-600 border border-slate-200/80 hover:bg-violet-50 hover:text-violet-700 hover:border-violet-200"
                 }`}
               >
                 <Icon
@@ -442,7 +452,7 @@ export default function StudentExtraClasses({ onToast }: { onToast: (msg: string
         </p>
       )}
 
-      {/* Content */}
+      {/* Teacher Showcase Panels */}
       {loading ? (
         <div className="rounded-3xl border border-slate-200/80 bg-white px-6 py-14 text-center text-slate-500">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100 text-violet-600">
@@ -473,7 +483,7 @@ export default function StudentExtraClasses({ onToast }: { onToast: (msg: string
                 setActiveFilter("all");
                 setSelectedSchool("all");
               }}
-              className="flex items-center gap-2 rounded-2xl bg-violet-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-violet-700 active:scale-95 transition-all cursor-pointer"
+              className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:from-violet-700 hover:to-indigo-700 cursor-pointer"
             >
               <span>Đặt lại tất cả bộ lọc</span>
               <Icon name="arrow" size={15} />
@@ -489,21 +499,21 @@ export default function StudentExtraClasses({ onToast }: { onToast: (msg: string
             return (
               <section
                 key={teacher.id}
-                className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm transition-all hover:border-slate-300"
+                className="overflow-hidden rounded-[28px] border border-violet-100/90 bg-white shadow-[0_12px_36px_-10px_rgba(65,45,105,0.08)]"
               >
-                {/* Teacher Profile Header */}
-                <div className="flex flex-col gap-4 border-b border-slate-100 bg-gradient-to-r from-slate-50/60 via-purple-50/20 to-white p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+                {/* Teacher Header Banner */}
+                <div className="flex flex-col gap-4 border-b border-slate-100 bg-gradient-to-r from-violet-50/70 via-indigo-50/35 to-white p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
                   <div className="flex items-start sm:items-center gap-4">
                     <div className="relative shrink-0">
                       {teacher.avatarUrl ? (
                         <img
                           src={teacher.avatarUrl}
                           alt={teacher.displayName}
-                          className="h-14 w-14 rounded-2xl object-cover ring-2 ring-violet-200 shadow-sm"
+                          className="h-14 w-14 rounded-2xl object-cover ring-4 ring-white shadow-md"
                         />
                       ) : (
                         <div
-                          className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${avatarGradient} text-lg font-black text-white shadow-md ring-2 ring-violet-200`}
+                          className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${avatarGradient} text-lg font-black text-white shadow-md ring-4 ring-white`}
                         >
                           {teacher.avatar || getInitials(teacher.displayName)}
                         </div>
@@ -516,53 +526,47 @@ export default function StudentExtraClasses({ onToast }: { onToast: (msg: string
                       </span>
                     </div>
 
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => setTeacherProfileTarget(teacher)}
-                          className="text-lg font-bold text-slate-900 hover:text-violet-700 transition-colors text-left cursor-pointer"
+                          className="text-lg font-extrabold text-slate-900 hover:text-violet-700 transition-colors text-left cursor-pointer"
                         >
                           {teacher.displayName}
                         </button>
 
-                        <span className="inline-flex items-center gap-1 rounded-full bg-violet-100/80 px-2.5 py-0.5 text-xs font-semibold text-violet-700 border border-violet-200/60">
-                          <Icon name="sparkles" size={12} className="text-violet-500" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2.5 py-0.5 text-[11px] font-bold text-violet-700 border border-violet-200/70">
+                          <Icon name="sparkles" size={11} />
                           Giáo viên Smart Lotus
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-xs text-slate-500">
-                        <span className="flex items-center gap-1 hover:text-slate-700">
-                          <Icon name="mail" size={14} className="text-slate-400 shrink-0" />
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                        <span className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-slate-200/80 px-2.5 py-1 font-medium">
+                          <Icon name="mail" size={13} className="text-violet-500" />
                           <span>{teacher.email}</span>
                         </span>
 
                         {teacher.school && (
-                          <>
-                            <span className="hidden sm:inline text-slate-300">•</span>
-                            <span className="flex items-center gap-1 hover:text-slate-700">
-                              <Icon name="school" size={14} className="text-slate-400 shrink-0" />
-                              <span>{teacher.school}</span>
-                            </span>
-                          </>
+                          <span className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-slate-200/80 px-2.5 py-1 font-medium">
+                            <Icon name="school" size={13} className="text-indigo-500" />
+                            <span>{teacher.school}</span>
+                          </span>
                         )}
 
                         {teacher.province && (
-                          <>
-                            <span className="hidden sm:inline text-slate-300">•</span>
-                            <span className="flex items-center gap-1 hover:text-slate-700">
-                              <Icon name="mapPin" size={14} className="text-slate-400 shrink-0" />
-                              <span>{teacher.province}</span>
-                            </span>
-                          </>
+                          <span className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-slate-200/80 px-2.5 py-1 font-medium">
+                            <Icon name="mapPin" size={13} className="text-rose-500" />
+                            <span>{teacher.province}</span>
+                          </span>
                         )}
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 lg:pt-0">
-                    <div className="rounded-2xl bg-white border border-slate-200/80 px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs">
+                  <div className="flex items-center justify-between sm:justify-end gap-2.5 pt-2 lg:pt-0">
+                    <div className="rounded-2xl bg-white border border-slate-200/80 px-4 py-2 text-xs font-bold text-slate-700 shadow-2xs">
                       <span className="text-violet-700 font-extrabold mr-1">{openClassesCount}</span>
                       <span>lớp đang mở</span>
                     </div>
@@ -570,7 +574,7 @@ export default function StudentExtraClasses({ onToast }: { onToast: (msg: string
                     <button
                       type="button"
                       onClick={() => setTeacherProfileTarget(teacher)}
-                      className="flex items-center gap-1 rounded-2xl border border-violet-200 bg-violet-50/60 hover:bg-violet-100 px-3.5 py-1.5 text-xs font-bold text-violet-700 transition-colors cursor-pointer"
+                      className="flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:from-violet-700 hover:to-indigo-700 transition-all cursor-pointer"
                     >
                       <span>Xem hồ sơ</span>
                       <Icon name="arrow" size={14} />
@@ -578,153 +582,213 @@ export default function StudentExtraClasses({ onToast }: { onToast: (msg: string
                   </div>
                 </div>
 
-                {/* Class list or Empty state */}
+                {/* Classes Grid / List */}
                 <div className="p-5 sm:p-6 bg-slate-50/40">
                   {openClassesCount > 0 ? (
-                    <div
-                      className={`grid gap-4 sm:gap-5 ${
-                        viewMode === "compact"
-                          ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-                          : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-                      }`}
-                    >
-                      {teacher.classrooms.map((cls) => {
-                        const isJoined = cls.membershipStatus === "joined";
-                        const isPending = cls.requestStatus === "pending";
-                        const isDeclined = cls.requestStatus === "declined";
-                        const isRequesting = requestingClassId === cls.id;
-                        const estimatedCapacity = Math.max(cls.studentCount + 5, 30);
-                        const fillRatio = Math.min(
-                          100,
-                          Math.round((cls.studentCount / estimatedCapacity) * 100)
-                        );
+                    viewMode === "compact" ? (
+                      <div className="space-y-3">
+                        {teacher.classrooms.map((cls) => {
+                          const isJoined = cls.membershipStatus === "joined";
+                          const isPending = cls.requestStatus === "pending";
+                          const isDeclined = cls.requestStatus === "declined";
+                          const isRequesting = requestingClassId === cls.id;
 
-                        return (
-                          <div
-                            key={cls.id}
-                            className={`group relative flex flex-col justify-between rounded-2xl border transition-all duration-200 ${
-                              isJoined
-                                ? "border-emerald-200/90 bg-gradient-to-b from-emerald-50/40 via-white to-white shadow-xs hover:border-emerald-300 hover:shadow-md"
-                                : isPending
-                                  ? "border-amber-200 bg-amber-50/20 shadow-xs hover:shadow-md"
-                                  : "border-slate-200/90 bg-white shadow-xs hover:-translate-y-1 hover:border-violet-300 hover:shadow-md"
-                            } p-5`}
-                          >
-                            <div>
-                              {/* Top meta tags */}
-                              <div className="flex items-start justify-between gap-2 mb-3">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span
-                                    className={`rounded-lg border px-2.5 py-1 text-xs font-bold tracking-tight shadow-2xs ${getSubjectBadgeStyle(
-                                      cls.subject
-                                    )}`}
-                                  >
-                                    {cls.subject}
-                                  </span>
-                                  {cls.label && (
-                                    <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 border border-slate-200/60">
-                                      Lớp {cls.label}
+                          return (
+                            <div
+                              key={cls.id}
+                              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs hover:border-violet-300 transition-all"
+                            >
+                              <div className="flex items-center gap-3.5 min-w-0">
+                                <div
+                                  onClick={() => setDetailTarget({ teacher, cls })}
+                                  className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${getCardHeaderGradient(
+                                    cls.color,
+                                    cls.subject
+                                  )} text-white font-black text-sm flex items-center justify-center shrink-0 cursor-pointer`}
+                                >
+                                  {cls.label || cls.name.slice(0, 2).toUpperCase()}
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <h4
+                                      onClick={() => setDetailTarget({ teacher, cls })}
+                                      className="text-sm font-extrabold text-slate-900 hover:text-violet-700 cursor-pointer truncate"
+                                    >
+                                      {cls.name}
+                                    </h4>
+                                    <span className="rounded-lg bg-violet-50 border border-violet-200 px-2 py-0.5 text-[10.5px] font-bold text-violet-700">
+                                      {cls.subject}
                                     </span>
-                                  )}
+                                  </div>
+                                  <div className="text-xs text-slate-500 mt-0.5 truncate">
+                                    Sĩ số: <b className="text-slate-700">{cls.studentCount}</b> học sinh
+                                    {cls.description ? ` · ${cls.description}` : ""}
+                                  </div>
                                 </div>
                               </div>
 
-                              {/* Title */}
-                              <h3
-                                onClick={() => setDetailTarget({ teacher, cls })}
-                                className="text-base font-bold text-slate-900 group-hover:text-violet-700 transition-colors line-clamp-2 cursor-pointer leading-snug mb-2"
-                              >
-                                {cls.name}
-                              </h3>
-
-                              {/* Description */}
-                              <p
-                                className={`text-xs text-slate-500 leading-relaxed mb-4 ${
-                                  viewMode === "compact" ? "line-clamp-2" : "line-clamp-3"
-                                }`}
-                              >
-                                {cls.description?.trim() ||
-                                  "Lớp bồi dưỡng kiến thức và rèn luyện kỹ năng cùng giáo viên Smart Lotus."}
-                              </p>
-
-                              {/* Capacity */}
-                              <div className="space-y-2 mb-4 text-xs font-medium text-slate-600">
-                                <div className="pt-1">
-                                  <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1.5">
-                                    <span className="flex items-center gap-1.5 font-medium">
-                                      <Icon name="users" size={14} className="text-slate-400" />
-                                      Sĩ số: <b className="text-slate-800">{cls.studentCount}</b> học sinh
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() => setDetailTarget({ teacher, cls })}
-                                      className="font-semibold text-violet-600 hover:underline cursor-pointer"
-                                    >
-                                      Chi tiết
-                                    </button>
-                                  </div>
-                                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                                    <div
-                                      className={`h-full rounded-full transition-all duration-300 ${
-                                        isJoined ? "bg-emerald-500" : "bg-violet-500"
-                                      }`}
-                                      style={{ width: `${Math.max(12, fillRatio)}%` }}
-                                    />
-                                  </div>
-                                </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => setDetailTarget({ teacher, cls })}
+                                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:border-violet-300 hover:text-violet-700 cursor-pointer"
+                                >
+                                  Chi tiết
+                                </button>
+                                {isJoined ? (
+                                  <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-100 px-3 py-2 text-xs font-bold text-emerald-700">
+                                    <Icon name="check" size={14} /> Đã tham gia
+                                  </span>
+                                ) : isPending ? (
+                                  <span className="inline-flex items-center gap-1 rounded-xl bg-amber-100 px-3 py-2 text-xs font-bold text-amber-800">
+                                    <Icon name="hourglass" size={14} /> Chờ duyệt
+                                  </span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    disabled={isRequesting}
+                                    onClick={() => void handleRequestJoin(teacher.displayName, cls.id, cls.name)}
+                                    className="rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:from-violet-700 hover:to-indigo-700 cursor-pointer disabled:opacity-60"
+                                  >
+                                    {isRequesting ? "Đang gửi..." : isDeclined ? "Gửi lại" : "Xin vào lớp"}
+                                  </button>
+                                )}
                               </div>
                             </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-stretch">
+                        {teacher.classrooms.map((cls) => {
+                          const isJoined = cls.membershipStatus === "joined";
+                          const isPending = cls.requestStatus === "pending";
+                          const isDeclined = cls.requestStatus === "declined";
+                          const isRequesting = requestingClassId === cls.id;
+                          const estimatedCapacity = Math.max(cls.studentCount + 5, 30);
+                          const fillRatio = Math.min(
+                            100,
+                            Math.round((cls.studentCount / estimatedCapacity) * 100)
+                          );
+                          const headerGrad = getCardHeaderGradient(cls.color, cls.subject);
 
-                            {/* Action Footer */}
-                            <div className="pt-2 border-t border-slate-100/80">
-                              {isJoined ? (
-                                <div className="flex items-center gap-2">
+                          return (
+                            <article
+                              key={cls.id}
+                              className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_8px_24px_-8px_rgba(32,32,56,0.08)] hover:-translate-y-1.5 hover:border-violet-300 hover:shadow-[0_18px_36px_-10px_rgba(109,40,217,0.2)] transition-all duration-300"
+                            >
+                              <div>
+                                {/* Colored Card Header Band matching Classrooms */}
+                                <div
+                                  onClick={() => setDetailTarget({ teacher, cls })}
+                                  className={`relative cursor-pointer bg-gradient-to-br ${headerGrad} px-5 pt-4 pb-6 text-white overflow-hidden`}
+                                >
+                                  <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-white/15 transition-transform duration-500 group-hover:scale-110" />
+                                  <div className="pointer-events-none absolute right-8 -bottom-10 h-20 w-20 rounded-full bg-white/10" />
+
+                                  <div className="relative z-10 flex items-center justify-between gap-2 mb-3">
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/25 px-3 py-1 text-[11px] font-bold">
+                                      <Icon name="book" size={12} />
+                                      <span>{cls.subject}</span>
+                                    </span>
+
+                                    {isJoined ? (
+                                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/25 border border-emerald-200/40 px-2.5 py-1 text-[11px] font-bold text-white">
+                                        <Icon name="check" size={12} />
+                                        Đã tham gia
+                                      </span>
+                                    ) : isPending ? (
+                                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 text-amber-950 px-2.5 py-1 text-[11px] font-extrabold">
+                                        Chờ duyệt
+                                      </span>
+                                    ) : cls.label ? (
+                                      <span className="rounded-full bg-black/20 px-2.5 py-1 text-[11px] font-bold text-white/95">
+                                        Lớp {cls.label}
+                                      </span>
+                                    ) : null}
+                                  </div>
+
+                                  <h3 className="relative z-10 text-lg font-extrabold leading-snug text-white line-clamp-2 min-h-[48px] flex items-end">
+                                    {cls.name}
+                                  </h3>
+                                </div>
+
+                                {/* Card Body */}
+                                <div className="p-5 space-y-4">
+                                  <p className="text-[13px] text-slate-500 leading-relaxed line-clamp-2 min-h-[40px]">
+                                    {cls.description?.trim() ||
+                                      "Lớp bồi dưỡng kiến thức và rèn luyện kỹ năng cùng giáo viên Smart Lotus."}
+                                  </p>
+
+                                  <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3 space-y-2">
+                                    <div className="flex items-center justify-between text-xs text-slate-600">
+                                      <span className="flex items-center gap-1.5 font-semibold">
+                                        <Icon name="users" size={14} className="text-violet-500" />
+                                        Sĩ số: <b className="text-slate-900">{cls.studentCount}</b> học sinh
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => setDetailTarget({ teacher, cls })}
+                                        className="font-bold text-violet-700 hover:underline cursor-pointer"
+                                      >
+                                        Chi tiết →
+                                      </button>
+                                    </div>
+                                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/70">
+                                      <div
+                                        className={`h-full rounded-full transition-all duration-300 ${
+                                          isJoined
+                                            ? "bg-gradient-to-r from-emerald-500 to-teal-500"
+                                            : "bg-gradient-to-r from-violet-600 to-indigo-500"
+                                        }`}
+                                        style={{ width: `${Math.max(14, fillRatio)}%` }}
+                                      />
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Footer Action */}
+                              <div className="px-5 pb-5">
+                                {isJoined ? (
                                   <button
                                     type="button"
                                     onClick={() => setDetailTarget({ teacher, cls })}
-                                    className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-800 py-2.5 px-3 text-xs font-bold transition-all shadow-xs cursor-pointer"
+                                    className="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-emerald-100/90 hover:bg-emerald-200/80 text-emerald-800 py-3 px-4 text-xs font-bold transition-all cursor-pointer"
                                   >
                                     <Icon name="check" size={15} className="text-emerald-600" />
                                     <span>Đã tham gia lớp</span>
                                   </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setDetailTarget({ teacher, cls })}
-                                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50 transition-colors shadow-2xs cursor-pointer"
-                                    title="Xem thông tin lớp"
-                                  >
-                                    <Icon name="arrow" size={15} />
-                                  </button>
-                                </div>
-                              ) : isPending ? (
-                                <div className="flex items-center justify-between rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 border border-amber-200">
-                                  <span className="flex items-center gap-1.5">
+                                ) : isPending ? (
+                                  <div className="flex items-center justify-center gap-2 rounded-2xl bg-amber-50 py-3 px-4 text-xs font-bold text-amber-800 border border-amber-200">
                                     <Icon name="hourglass" size={14} className="text-amber-600" />
                                     <span>Đã gửi yêu cầu · Chờ duyệt</span>
-                                  </span>
-                                </div>
-                              ) : (
-                                <button
-                                  type="button"
-                                  disabled={isRequesting}
-                                  onClick={() => void handleRequestJoin(teacher.displayName, cls.id, cls.name)}
-                                  className="group/btn flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 py-2.5 px-4 text-xs font-bold text-white shadow-sm shadow-violet-200 transition-all hover:from-violet-700 hover:to-indigo-700 hover:shadow-md active:scale-95 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
-                                >
-                                  <Icon name="plus" size={15} />
-                                  <span>
-                                    {isRequesting
-                                      ? "Đang gửi..."
-                                      : isDeclined
-                                        ? "Gửi lại yêu cầu xin vào"
-                                        : "Xin vào lớp"}
-                                  </span>
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    disabled={isRequesting}
+                                    onClick={() =>
+                                      void handleRequestJoin(teacher.displayName, cls.id, cls.name)
+                                    }
+                                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 py-3 px-4 text-xs font-bold text-white shadow-md shadow-violet-200 transition-all hover:from-violet-700 hover:to-indigo-700 active:scale-95 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+                                  >
+                                    <Icon name="plus" size={15} />
+                                    <span>
+                                      {isRequesting
+                                        ? "Đang gửi..."
+                                        : isDeclined
+                                          ? "Gửi lại yêu cầu xin vào"
+                                          : "Xin vào lớp"}
+                                    </span>
+                                  </button>
+                                )}
+                              </div>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    )
                   ) : (
                     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white/70 py-10 px-4 text-center">
                       <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-600 mb-3">
@@ -882,7 +946,8 @@ export default function StudentExtraClasses({ onToast }: { onToast: (msg: string
           <div className="relative w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl border border-slate-100 z-10 max-h-[90vh] flex flex-col">
             <div
               className={`bg-gradient-to-r ${getBannerGradientForColor(
-                detailTarget.cls.color
+                detailTarget.cls.color,
+                detailTarget.cls.subject
               )} p-6 text-white shrink-0`}
             >
               <div className="flex items-start justify-between gap-4">
@@ -1133,7 +1198,7 @@ export default function StudentExtraClasses({ onToast }: { onToast: (msg: string
               <button
                 type="button"
                 onClick={() => setIsHowItWorksOpen(false)}
-                className="w-full rounded-2xl bg-violet-600 py-3 text-xs font-bold text-white shadow-xs hover:bg-violet-700 active:scale-95 transition-all cursor-pointer"
+                className="w-full rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 py-3 text-xs font-bold text-white shadow-xs hover:from-violet-700 hover:to-indigo-700 transition-all cursor-pointer"
               >
                 Đã hiểu, bắt đầu khám phá
               </button>
