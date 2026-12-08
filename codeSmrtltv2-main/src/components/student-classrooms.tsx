@@ -947,7 +947,10 @@ export default function StudentClassrooms({
                   onClick={() => selectLesson(activeAssignmentIndex - 1)}
                   disabled={activeAssignmentIndex === 0}
                 >
-                  <Icon name="chevronLeft" size={15} /> TRƯỚC
+                  <span className="lms-control-circle">
+                    <Icon name="chevronLeft" size={14} />
+                  </span>
+                  TRƯỚC
                 </button>
                 <button
                   type="button"
@@ -963,7 +966,10 @@ export default function StudentClassrooms({
                   onClick={() => selectLesson(activeAssignmentIndex + 1)}
                   disabled={activeAssignmentIndex >= classAssignments.length - 1}
                 >
-                  KẾ TIẾP <Icon name="chevronRight" size={15} />
+                  KẾ TIẾP
+                  <span className="lms-control-circle">
+                    <Icon name="chevronRight" size={14} />
+                  </span>
                 </button>
               </div>
 
@@ -980,6 +986,11 @@ export default function StudentClassrooms({
                     {item}
                   </button>
                 ))}
+              </div>
+              <div className="lms-rail-scroll-indicator" aria-hidden="true">
+                <Icon name="chevronLeft" size={10} />
+                <span><i /></span>
+                <Icon name="chevronRight" size={10} />
               </div>
 
               {railTab === "Giáo trình" ? (
@@ -1050,46 +1061,36 @@ export default function StudentClassrooms({
   // Render View 1: Main LMS Dashboard (Courses + Exams + Schedule)
   return (
     <div className="lms-classroom-root lms-classroom-stack">
-      {/* Top Student ID & Join Code Utility Row */}
-      <section className="lms-utility-bar">
-        <div className="lms-utility-card">
-          <div>
-            <span className="lms-utility-kicker">Mã ID học sinh</span>
-            <div className="lms-utility-code">{studentCode || (loading ? "Đang tải mã..." : "Chưa có mã")}</div>
-            <p className="lms-utility-sub">Chia sẻ mã này với giáo viên để được mời vào lớp.</p>
-          </div>
+      {/* Slim Top Strip for Student ID & Join Code */}
+      <section className="lms-slim-bar">
+        <div className="lms-slim-id">
+          <span>Mã ID học sinh:</span>
+          <strong>{studentCode || (loading ? "Đang tải mã..." : "Chưa có mã")}</strong>
           <button
             type="button"
             className="lms-utility-btn"
             onClick={() => void copyStudentCode()}
             disabled={!studentCode}
           >
-            <Icon name="copy" size={15} />
+            <Icon name="copy" size={14} />
             <span>Sao chép mã</span>
           </button>
         </div>
 
-        <div className="lms-utility-card">
-          <div>
-            <span className="lms-utility-kicker">Tham gia lớp mới</span>
-            <strong style={{ display: "block", marginTop: 3, fontSize: 16 }}>Nhập mã lớp học</strong>
-            <p className="lms-utility-sub">Nhập mã do giáo viên cung cấp để tham gia ngay.</p>
-          </div>
-          <form className="lms-join-form" onSubmit={(event) => void joinClass(event)}>
-            <input
-              type="text"
-              value={joinCode}
-              onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
-              maxLength={12}
-              placeholder="VD: A1B2C3D4E5"
-              aria-label="Mã lớp"
-            />
-            <button type="submit" className="lms-utility-btn primary" disabled={joining}>
-              <Icon name="plus" size={15} />
-              <span>{joining ? "Đang tham gia..." : "Tham gia lớp"}</span>
-            </button>
-          </form>
-        </div>
+        <form className="lms-join-form" onSubmit={(event) => void joinClass(event)}>
+          <input
+            type="text"
+            value={joinCode}
+            onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
+            maxLength={12}
+            placeholder="Nhập mã lớp (VD: A1B2C3)"
+            aria-label="Mã lớp"
+          />
+          <button type="submit" className="lms-utility-btn primary" disabled={joining}>
+            <Icon name="plus" size={14} />
+            <span>{joining ? "Đang tham gia..." : "Tham gia lớp"}</span>
+          </button>
+        </form>
       </section>
 
       {invitations.map((invitation) => (
@@ -1317,15 +1318,15 @@ export default function StudentClassrooms({
                       </div>
                       <div className="lms-meta-item">
                         <span>Môn học:</span>
-                        <p>{item.classroom.subject || "Toán"}</p>
+                        <p className="lms-subject-text">
+                          Môn {item.classroom.subject || "Toán"}
+                          {item.code ? ` (${item.code})` : ""}
+                        </p>
                       </div>
+                      <div />
                       <div className="lms-meta-item">
-                        <span>Sĩ số lớp:</span>
-                        <p>{item.studentCount} học sinh</p>
-                      </div>
-                      <div className="lms-meta-item">
-                        <span>Giảng viên:</span>
-                        <p>{item.teacherName}</p>
+                        <span>Giảng viên :</span>
+                        <p className="lms-teacher-text">{item.teacherName}</p>
                       </div>
                     </div>
                   </div>
